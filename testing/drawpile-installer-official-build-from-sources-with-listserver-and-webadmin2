@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=2.996003951
+drawpilescriptversion=2.996003952
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -181,6 +181,8 @@ if [ -z "$dp_compile_check_bypass" ] && [ -z "$dp_listserver_build_bypass" ]; th
 	echo "${bold}${green}     For example: ./script-name d d${normal}"
 	echo "${bold}${green}  true, TRUE, t, T, enable, enabled, e, ENABLE, ENABLED, E${normal}"
 	echo "${bold}${green}     For example: ./script-name e e${normal}"
+	dp_compile_check_bypass="true"
+	dp_listserver_build_bypass="true"
 elif [ -z "$dp_listserver_build_bypass" ]; then
 	echo "${bold}${yellow}No 2nd script argument set.${normal}"
 	echo "${bold}${green} * 2nd Argument - not skipping list server build step.${normal}"
@@ -195,6 +197,7 @@ elif [ -z "$dp_listserver_build_bypass" ]; then
 	echo "${bold}${green}     For example: ./script-name e e${normal}"
 	echo
 	dp_compile_check_bypass_function
+	dp_listserver_build_bypass="true"
 else
 	dp_compile_check_bypass_function
 	echo
@@ -374,7 +377,7 @@ Will need to edit entire queries that use this command, information is formatted
 apt-cache policy PACKAGENAME			dnf info -q PACKAGENAME
 apt-cache search PACKAGENAME			dnf search PACKAGENAME
 
-Should not need added, only for Pi
+Should not need added, only for Pi - method apparently outdated/depreciated. 
 apt-key adv --recv-keys --keyserver		
 
 comment_EOF
@@ -608,6 +611,9 @@ if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ] || [ "$what_linux_name"
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 12 (bookworm)\"" ]; then
 		debian_x86_64_vs_arm_function
 		echo "${bold}${green}Debian GNU/Linux 12 (bookworm)${normal}"
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 13 (trixie)\"" ]; then
+		debian_x86_64_vs_arm_function
+		echo "${bold}${green}Debian GNU/Linux 13 (trixie)${normal}"
 	else
 		echo "${bold}${red}Unable to identify if supported. Exiting script.${normal}"
 		echo
@@ -623,7 +629,13 @@ if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ] || [ "$what_linux_name"
 elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 	apt_get_function
 	adduser_and_addgroup_function
-	if [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"" ]; then
+	if [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"" ]; then
+		echo "${bold}${yellow}Running Ubuntu 26.04.1 LTS.${normal}"	
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"" ]; then
+		echo "${bold}${yellow}Running Ubuntu 24.04.5 LTS.${normal}"	
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"" ]; then
+		echo "${bold}${yellow}Running Ubuntu 24.04.4 LTS.${normal}"	
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"" ]; then
 		echo "${bold}${yellow}Running Ubuntu 24.04.3 LTS.${normal}"
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.2 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04.2 LTS.${normal}"
@@ -631,6 +643,8 @@ elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04.1 LTS.${normal}"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04 LTS.${normal}"
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.5 LTS\"" ]; then
+		echo "${bold}${green}Running Ubuntu 22.04.5 LTS.${normal}"
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.4 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.4 LTS.${normal}"
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.3 LTS\"" ]; then
@@ -676,10 +690,18 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 	useradd_and_groupadd_function
 	check_root_or_sudo_access_function	
 	if [ "$what_fedora_variant_name" == "server" ]; then
-		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" ]; then
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support expected 2027-12.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Forty Four)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 44.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2027-06-02.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Forty Three)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-12-02.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" ]; then
 			echo "${bold}${yellow}Running Fedora Server 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-05-13.${normal}"
 			wget_or_wget2_fedora_function
-		
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" ]; then
 			echo "${bold}${yellow}Running Fedora Server 41.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2025-11-19.${normal}"
 			wget_or_wget2_fedora_function
@@ -695,28 +717,28 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Thirty Nine)\"" ]; then
 			echo "${bold}${green}Running Fedora Server 39.${normal}" && echo "${bold}${yellow}End of Life support is 2024-11-12.${normal}"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 38 (Server Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 38.${normal}" && echo && echo "${bold}${yellow}End of Life support is 2024-05-14.${normal}"
+			echo "${bold}${green}Running Fedora Server 38.${normal}" && echo "${bold}${yellow}End of Life support is 2024-05-14.${normal}"
 			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 37 (Server Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 37.${normal}" && echo && echo "${bold}${yellow}End of Life support is 2023-11-14.${normal}"
+			echo "${bold}${green}Running Fedora Server 37.${normal}" && echo "${bold}${yellow}End of Life support is 2023-11-14.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 36 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 36 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 36.${normal}" && echo && echo "${bold}${red}End of Life support since 2023-05-16.${normal}"
+			echo "${bold}${red}Running Fedora Server 36.${normal}" && echo "${bold}${red}End of Life support since 2023-05-16.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 35 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 35 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 35.${normal}" && echo && echo "${bold}${red}End of Life support since 2022-12-13.${normal}"
+			echo "${bold}${red}Running Fedora Server 35.${normal}" && echo "${bold}${red}End of Life support since 2022-12-13.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 34 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 34 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 34.${normal}" && echo && echo "${bold}${red}End of Life support since 2022-06-07.${normal}"
+			echo "${bold}${red}Running Fedora Server 34.${normal}" && echo "${bold}${red}End of Life support since 2022-06-07.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 33 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 33 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 33.${normal}" && echo && echo "${bold}${red}End of Life support since 2021-11-30.${normal}"
+			echo "${bold}${red}Running Fedora Server 33.${normal}" && echo "${bold}${red}End of Life support since 2021-11-30.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 32 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 32 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 32.${normal}" && echo && echo "${bold}${red}End of Life support since 2021-05-25.${normal}"
+			echo "${bold}${red}Running Fedora Server 32.${normal}" && echo "${bold}${red}End of Life support since 2021-05-25.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 31 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 31 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 31.${normal}" && echo && echo "${bold}${red}End of Life support since 2020-11-24.${normal}"
+			echo "${bold}${red}Running Fedora Server 31.${normal}" && echo "${bold}${red}End of Life support since 2020-11-24.${normal}"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
 			echo "${bold}${yellow}Running Fedora Server, version may not be supported.${normal}"
@@ -731,14 +753,23 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 			echo "This message shouldn't be visible to determine Fedora type (Server)."
 		fi
 	elif [ "$what_fedora_variant_name" == "workstation" ]; then
-		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}"
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is expected 2027-12.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 44.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2027-06-02.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 43.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-12-02.${normal}"
+			wget_or_wget2_fedora_function
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-05-13.${normal}"
 			wget_or_wget2_fedora_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 41.${normal}" && echo "${bold}${yellow}Testing support now...${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 41.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2025-11-19.${normal}"
 			wget_or_wget2_fedora_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Workstation 40.${normal}"
+			echo "${bold}${green}Running Fedora Workstation 40.${normal}" && echo "${bold}${yellow}End of Life support is 2025-05-28.${normal}"
 			
 			# Replace wget with wget2 (a modern implementation of wget intended to replace wget 1.x) as the provider of wget.
 			#      https://discussion.fedoraproject.org/t/f40-change-proposal-wget2-as-wget/96422/5
@@ -746,9 +777,9 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 			#      https://github.com/rockdaboot/wget2/issues/314#issuecomment-2080858803
 			wget_or_wget2_fedora_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 39.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 39.${normal}" && echo "${bold}${yellow}End of Life support is 2024-11-12.${normal}"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 38 (Workstation Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Workstation 38.${normal}"
+			echo "${bold}${green}Running Fedora Workstation 38.${normal}" && echo "${bold}${yellow}End of Life support is 2024-05-14.${normal}"
 		elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
 			echo "${bold}${yellow}Running Fedora Workstation, version may not be supported.${normal}"
 			echo
@@ -1735,6 +1766,23 @@ fi
 
 comment_EOF
 
+# --------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------
+function check_if_pkg_installer_busy_function () {
+	if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
+		while [ -f /var/cache/dnf/rpmlock.pid ] || [ -f /var/lib/rpm/.rpm.lock ]; do
+			echo "${bold}${yellow}Another package installation is in progress. Waiting 30 seconds ... ${normal}"
+			sleep 30
+		done
+	elif [[ "$what_linux_name" != "NAME=\"Fedora Linux\"" && "$what_linux_name" != "NAME=Fedora" ]]; then
+		while sudo fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do
+			echo "${bold}${yellow}Another package installation is in progress. Waiting 30 seconds ... ${normal}"
+			sleep 30
+		done
+	else
+		echo "${bold}${red}Message should not be visible for: check_if_pkg_installer_busy_function ${normal}"
+	fi
+}
 # --------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------
 # 
@@ -2802,6 +2850,7 @@ function package_version_check_and_update_function () {
 		[ -z "$package_description_5_initial_check_none" ] || echo "$package_description_5_initial_check_none"
 		echo
 		if [ "$install_package_set" = "yes" ]; then # --------------------------------------------------------------------------------
+			check_if_pkg_installer_busy_function 
 			sudo $package_install_program $package_name # || echo "" && echo "${bold}${red}Installation failed.${normal}" && echo "Exiting script..." && echo "" && sleep 30 && exit
 			version_apt_or_dnf_function
 			echo
@@ -2858,6 +2907,7 @@ function package_version_check_and_update_function () {
 		[ -z "$package_description_5_not_initially_min" ] || echo "$package_description_5_not_initially_min"
 		echo 
 		if [ "$install_package_set" = "yes" ]; then # --------------------------------------------------------------------------------
+			check_if_pkg_installer_busy_function
 			sudo $package_install_program $package_name # || echo "" && echo "${bold}${red}Installation failed.${normal}" && echo "Exiting script..." && echo "" && sleep 30 && exit
 			version_apt_or_dnf_function
 			echo
@@ -3252,7 +3302,7 @@ if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NA
 	program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel qt5-qtsvg-devel qt5-qttools-devel qt5-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libzstd-devel libwebp-devel"
 	# QT6
 	# program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtnetworkauth-devel qt6-qtsvg-devel qt6-qttools-devel qt6-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libwebp-devel"
-	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt6-devel sqlite systemd-devel"
+	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt6-devel sqlite systemd-devel ffmpeg-free-devel"
 
 	# Full List Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel miniupnpc-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel make	policycoreutils-python-utils qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qttools-devel zlib-devel cronie python3-gunicorn python-unversioned-command clang qt5-qtwebsockets-devel"
@@ -3266,7 +3316,7 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 	
 	# Full List - optional dependencies are slightly different - httpd-core libmicrohttpd-devel libsodium-devel
 	program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel qt5-qttools-devel qt5-qtwebsockets-devel zlib-devel libzstd-devel libwebp-devel"
-	program_list_to_install_optional_dependencies="httpd libmicrohttpd libsodium libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel"
+	program_list_to_install_optional_dependencies="httpd libmicrohttpd libsodium libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel ffmpeg-free-devel"
 	
 	# Full List unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel miniupnpc-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel make	policycoreutils-python-utils qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qttools-devel zlib-devel cronie python3-gunicorn python-unversioned-command clang qt5-qtwebsockets-devel"
@@ -3280,7 +3330,7 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 	
 	# Full List 
 	program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel qt5-qttools-devel qt5-qtwebsockets-devel zlib-devel libzstd-devel libwebp-devel"
-	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel"
+	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel ffmpeg-free-devel"
 
 	# Full List Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel miniupnpc-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel make	policycoreutils-python-utils qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qttools-devel zlib-devel cronie python3-gunicorn python-unversioned-command clang qt5-qtwebsockets-devel"
@@ -3289,7 +3339,7 @@ elif [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ] && [ "$what_architect
 	echo "Using packages for Debian on x86-64."
 	# Same as above for Not Fedora, but includes python-is-python3 for unversioned. Just a symlink I guess. python3.10-venv python3-pip / libpython3.10
 	program_list_to_install_actual_dependencies="apache2-utils build-essential clang cmake extra-cmake-modules g++ libgif-dev libkf5archive-dev libkf5dnssd-dev libminiupnpc-dev libqt5network5 libqt5svg5-dev libqt5websockets5-dev libsqlite3-dev miniupnpc policycoreutils python3.*-venv python3-pip python-is-python3 qtbase5-dev qtmultimedia5-dev qttools5-dev libwebp-dev libzstd-dev"
-	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3"
+	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3 libswscale-dev libavutil-dev libavcodec-dev libavfilter-dev libavformat-dev"
 
 	
 	# Unsorted
@@ -3302,7 +3352,7 @@ elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 	echo "Using Generic Ubuntu Packages."
 	# Same as above for Not Fedora, but includes python-is-python3 for unversioned. Just a symlink I guess. python3.10-venv python3-pip
 	program_list_to_install_actual_dependencies="apache2-utils build-essential clang cmake extra-cmake-modules g++ libgif-dev libkf5archive-dev libkf5dnssd-dev libminiupnpc-dev libqt5network5 libqt5svg5-dev libqt5websockets5-dev libsqlite3-dev miniupnpc policycoreutils python3.*-venv python3-pip python-is-python3 qtbase5-dev qtmultimedia5-dev qttools5-dev libwebp-dev libzstd-dev"
-	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3"
+	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3 libswscale-dev libavutil-dev libavcodec-dev libavfilter-dev libavformat-dev"
 	
 	# Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules g++ libgif-dev libkf5archive-dev libkf5dnssd-dev libminiupnpc-dev libqt5network5 libqt5svg5-dev miniupnpc qtbase5-dev qtmultimedia5-dev qttools5-dev python3.10-venv python3-pip policycoreutils python-is-python3 python3.*-venv clang build-essential apache2-utils libqt5websockets5-dev"
@@ -3310,7 +3360,7 @@ elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 elif [[ "$what_linux_name" != "NAME=\"Fedora Linux\"" && "$what_linux_name" != "NAME=Fedora" ]]; then
 	echo "Using Generic Linux Packages."
 	program_list_to_install_actual_dependencies="apache2-utils build-essential clang cmake extra-cmake-modules g++ libgif-dev libkf5archive-dev libkf5dnssd-dev libminiupnpc-dev libqt5network5 libqt5svg5-dev libqt5websockets5-dev libsqlite3-dev miniupnpc policycoreutils python3.*-venv python3-pip python-is-python3 qtbase5-dev qtmultimedia5-dev qttools5-dev libwebp-dev libzstd-dev"
-	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3"
+	program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev libvpx-dev mini-httpd nginx openssl qt5keychain-dev sqlite3 libswscale-dev libavutil-dev libavcodec-dev libavfilter-dev libavformat-dev"
 	# Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules g++ libgif-dev libkf5archive-dev libkf5dnssd-dev libminiupnpc-dev libqt5network5 libqt5svg5-dev miniupnpc qtbase5-dev qtmultimedia5-dev qttools5-dev python-is-python3 python3.*-venv clang build-essential apache2-utils libqt5websockets5-dev"
 	# program_list_to_install_optional_dependencies="libmicrohttpd-dev libsodium-dev libsystemd-dev mini-httpd nginx openssl qt5keychain-dev libvpx-dev sqlite3"
@@ -4382,6 +4432,14 @@ function drawpile_srv_reboot_warn_function () {
 			nginx_htpasswd_1="$(echo "$nginx_htpasswd_encoded_1" | python -c 'import sys; from urllib.parse import unquote; print(unquote(sys.stdin.readline().strip()))')"
 			
 			hostname=$( grep -m 1 "hostname = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+			
+			if [ "$local_or_remote" == "Local" ]; then
+				curl_announcement_url=https://localhost/admin/api/sessions
+			else
+				# elif [ "$local_or_remote" == "Remote" ]; then
+				curl_announcement_url=https://$hostname/admin/api/sessions
+			fi
+			
 			systemd_selection=$( grep -m 1 "systemd_selection = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
 			
 			if [[ "$systemd_selection" == "1" || "$systemd_selection" == "2" || "$systemd_selection" == "4" || "$systemd_selection" == "5" || "$systemd_selection" == "9" || "$systemd_selection" == "14" || "$systemd_selection" == "15" || "$systemd_selection" == "17" ]]; then
@@ -4390,7 +4448,7 @@ function drawpile_srv_reboot_warn_function () {
 				echo "${bold}${red}Sending warning message to all sessions:${normal}"
 				echo "Server Announcement: Server will be rebooted now! Boards set to persist without users will be restored when the server is back online. Other boards that are not persistent should save their work to be safe. Should only be down for a minute at most."
 				echo 
-				curl -k -u "$nginx_username_1:$nginx_htpasswd_1" -X PUT -H 'Content-Type: application/json' -d '{"alert":"Server Announcement: Server will be rebooted now! Boards set to persist without users will be restored when the server is back online. Should only be down for a minute at most."}' "https://$hostname/admin/api/sessions"
+				curl -k -u "$nginx_username_1:$nginx_htpasswd_1" -X PUT -H 'Content-Type: application/json' -d '{"alert":"Server Announcement: Server will be rebooted now! Boards set to persist without users will be restored when the server is back online. Should only be down for a minute at most."}' "$curl_announcement_url"
 				echo
 				sleep 5
 			else
@@ -4402,7 +4460,7 @@ function drawpile_srv_reboot_warn_function () {
 				echo "${bold}${red}Sending warning message to all sessions:${normal}"
 				echo "Server Announcement: Server will be rebooted now! Please save your drawings, the boards will be gone when the server is back online. Should only be down for a minute at most."
 				echo 
-				curl -k -u "$nginx_username_1:$nginx_htpasswd_1" -X PUT -H 'Content-Type: application/json' -d '{"alert":"Server Announcement: Server will be rebooted now! Please save your drawings, the boards will be gone when the server is back online. Should only be down for a minute at most."}' "https://$hostname/admin/api/sessions"
+				curl -k -u "$nginx_username_1:$nginx_htpasswd_1" -X PUT -H 'Content-Type: application/json' -d '{"alert":"Server Announcement: Server will be rebooted now! Please save your drawings, the boards will be gone when the server is back online. Should only be down for a minute at most."}' "$curl_announcement_url"
 				sleep 5
 			fi
 		fi
@@ -6529,11 +6587,76 @@ $freeDNS_input #Drawpile Hostname") | sudo crontab -u root -
 		echo
 		echo '--------------------------------------------------------------------------------'
 		echo
-		sudo make install
+		# sudo make install
 		# sudo $location_created_noip2_executable/noip2
 		# echo 'Confirming service is working properly...'
 		# sudo noip2 -S
 		# Read install process here --> http://www.noip.com/support/knowledgebase/install-ip-duc-onto-raspberry-pi/
+		
+		if [[ -e "/usr/local/etc/no-ip2.conf" ]]; then
+			no_ip2_conf_mod_status_check_1=$(stat -c %Y /usr/local/etc/no-ip2.conf)
+			# echo "Modified Value: $no_ip2_conf_mod_status_check_1"
+			# echo
+		elif [[ ! -e "/usr/local/etc/no-ip2.conf" ]]; then
+			no_ip2_conf_mod_status_check_1="not_exist"
+			# echo "Value: $no_ip2_conf_mod_status_check_1"
+			# echo
+		else
+			no_ip2_conf_mod_status_check_1="error"
+			# echo "Value: $no_ip2_conf_mod_status_check_1"
+			# echo
+		fi
+
+		sudo noip2 -C -c /usr/local/etc/no-ip2.conf
+		while :; do
+			if [[ -e "/usr/local/etc/no-ip2.conf" ]]; then
+				no_ip2_conf_mod_status_check_2=$(stat -c %Y /usr/local/etc/no-ip2.conf)
+			fi
+			echo
+
+			if [[ -e "/usr/local/etc/no-ip2.conf" && "$no_ip2_conf_mod_status_check_1" == "not_exist" ]]; then
+				# File exists now and didn't exist previously, consider successful login.
+				echo "${bold}${green}Successful first No-IP login.${normal}"
+				echo
+				break
+			elif [[ ! -e "/usr/local/etc/no-ip2.conf" && "$no_ip2_conf_mod_status_check_1" == "not_exist" ]]; then
+				# File doesn't exist now and didn't exist previously, failed login.
+				echo "${bold}${red}Failure to log in. Please try again.${normal}"
+				# sudo find /usr/local/etc/ -name 'NO-IP*' ! -name 'no-ip2.conf' ! -name 'no-ip2.conf.bak' -type f -exec rm -f {} +
+				echo
+				echo ----------------------------------------------------------------------------------
+				sudo noip2 -C -c /usr/local/etc/no-ip2.conf
+			elif [[ -e "/usr/local/etc/no-ip2.conf" && "$no_ip2_conf_mod_status_check_1" != "not_exist" && "$no_ip2_conf_mod_status_check_1" != "error" ]]; then
+				# File exists now and existed previously. Consider this a login credential change.
+				no_ip2_conf_mod_status_check_2=$(stat -c %Y /usr/local/etc/no-ip2.conf)
+				# echo "Value 2: $no_ip2_conf_mod_status_check_1"
+				# echo
+				
+				if [[ "$no_ip2_conf_mod_status_check_1" == "$no_ip2_conf_mod_status_check_2" ]]; then
+					# No file modification occurred, please try log in again.
+					echo "${bold}${red}Failure to log in with new credentials. Please try again.${normal}"
+					sudo find /usr/local/etc/ -name 'NO-IP*' ! -name 'no-ip2.conf' ! -name 'no-ip2.conf.bak' -type f -exec rm -f {} +
+					echo
+					echo ----------------------------------------------------------------------------------
+					sudo noip2 -C -c /usr/local/etc/no-ip2.conf
+				elif [[ "$no_ip2_conf_mod_status_check_1" != "$no_ip2_conf_mod_status_check_2" ]]; then
+					# File modification occurred, new log in credentials saved.
+					echo "${bold}${green}Successful No-IP login with new credentials.${normal}"
+					echo
+					break
+				else
+					echo "${bold}${red}Error occurred with No-IP login change. Exiting script.${normal}"
+					echo
+					exit
+					break
+				fi
+			else
+				echo "${bold}${red}Error occurred with No-IP login check. Exiting script.${normal}"
+				echo
+				exit
+				break
+			fi
+		done
 		echo
 		echo '--------------------------------------------------------------------------------'
 		echo
@@ -7821,6 +7944,50 @@ fi
 echo
 echo '--------------------------------------------------------------------------------'
 echo '--------------------------------------------------------------------------------'
+
+function python_version_check_and_install_older_function () {
+	python_version=$( python --version | awk '{ print $2 }' | perl -0777 -ne '/([0-9]+\.[0-9]+)/; print $1' )
+	# python_3_11=$( ls -l /usr/bin/python* | grep "3.11" | awk '{ print $9 }' | grep "3.11" )
+	# Sample Output: /usr/bin/python3.11
+	# python_3_12=$( ls -l /usr/bin/python* | grep "3.12" | awk '{ print $9 }' | grep "3.12" )
+	# Sample Output: /usr/bin/python3.12
+	if [[ "$python_version" == "3.12" || "$python_version" == "3.13" ]]; then
+		if [ -e "/usr/bin/python3.11" ]; then
+			echo
+			echo "Python install is $python_version ..."
+			echo "Found Python 3.11, proceeding with this version for setup."
+			python_command="python3.11"
+			echo
+		else
+			echo
+			echo "Python install is $python_version ..."
+			echo "Attempting install of Python 3.11 ..."
+			sudo $package_install_program python3.11
+			echo
+			if [ -e "/usr/bin/python3.11" ]; then
+				echo "Found Python 3.11, proceeding with this version for setup."
+				python_command="python3.11"
+				echo
+			else
+				echo "Unable to use Python 3.11..."
+				echo "Proceeding with installed version for setup."
+				python_command="python"
+				echo
+			fi
+		fi
+	else
+		python_command="python"
+	fi
+}
+################################ PYTHON FUNCTION BULLSHIT HERE FOR VISIBILITY WITH SEARCH ################################
+
+
+
+
+
+
+
+
 if [ -e "/etc/systemd/system/drawpile_abuse_report.service" ]; then
 	echo "Detected old service name, drawpile_abuse_report.service."
 	echo "Reconfiguring service to utilize - instead of _."
@@ -16959,6 +17126,7 @@ echo '--------------------------------------------------------------------------
 echo
 echo "${bold}${cyan}*****Configure Pi Monitoring . . . *****${normal}"
 echo
+# if [[ "$what_linux_name" == "NAME=\"This does not exist any longer\"" && "$verify_if_this_is_raspbian_or_debian" == "Raspberry Pi" ]]; then
 if [[ ( "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" || "$what_linux_name" == "NAME=\"Raspbian GNU/Linux\"" ) && "$verify_if_this_is_raspbian_or_debian" == "Raspberry Pi" ]]; then
 	variable_to_read_1="RPi_Monitor_Status"
 	variable_to_read_2="RPi_Monitor_Dark_Mode"
@@ -16986,9 +17154,14 @@ if [[ ( "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" || "$what_linux_name" 
 		echo RPi-Monitor provides a lot of feature such as Embedded Web server, Alert 
 		echo messaging, SNMP integration...
 		echo
-		echo For details, refer to keys features of RPi-Monitor in documentation.
+		echo "${bold}${yellow}Github project not maintained and no longer available as of 2022-06-23.${normal}"
+		# https://github.com/XavierBerger/RPi-Monitor/commit/2831cfc878a7566c6e5d546fc18fdf0d2bca2053
+		echo "${bold}${yellow}     Noticed no longer in repo as of 2026-04-20...${normal}"
+		echo "     https://github.com/XavierBerger/RPi-Monitor"
 		echo
-		echo https://github.com/XavierBerger/RPi-Monitor
+		echo
+		echo "Testing Alternative to be used by script - Refer here for Documentation"
+		echo "     https://github.com/nekromoff/rpi-monitor-dashboard"
 		echo
 		if [[ -d "$option_loc_2" ]]; then
 			echo "Once configured, a web page to see system status should be available at"
@@ -17044,13 +17217,18 @@ if [[ ( "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" || "$what_linux_name" 
 			progs=(dirmngr);
 			package_install_status_check_function # || echo "" && echo "${bold}${red}Installation failed.${normal}" && echo "" && sleep 30
 			sudo $package_install_program dirmngr # || echo "" && echo "${bold}${red}Installation failed.${normal}" && echo "Exiting script..." && echo "" && sleep 10 && exit
+			# This method apparently outdated/depreciated for verifying authenticity of software packages.
 			sudo apt-key adv --recv-keys --keyserver keyserver.ubuntu.com 2C0D3C0F
 			#
 			# The line below used to work, but sometimes gives error
 			# sudo wget -q --show-progress http://goo.gl/vewCLL -O /etc/apt/sources.list.d/rpimonitor.list
 			#
 			#	Updated with line below, pulled info https://github.com/XavierBerger/RPi-Monitor/issues/267 ... apparently adding 'www.' was enough.
-			echo "deb http://www.giteduberger.fr rpimonitor/" | sudo tee /etc/apt/sources.list.d/rpimonitor.list
+			
+			# OLD METHOD FOR RPI-Monitor pre 2026
+			# echo "deb http://www.giteduberger.fr rpimonitor/" | sudo tee /etc/apt/sources.list.d/rpimonitor.list
+			sudo wget http://goo.gl/vewCLL -O /etc/apt/sources.list.d/rpimonitor.list
+			
 			# Necessary after adding repository, don't remove or rpimonitor will fail to install
 			sudo $packages_update_program
 			app_does_not_exist=0
@@ -17060,6 +17238,7 @@ if [[ ( "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" || "$what_linux_name" 
 			package_install_status_check_function
 			sudo $package_install_program rpimonitor # || echo "" && echo "${bold}${red}Installation failed.${normal}" && echo "" && sleep 30
 			pihostname=$(hostname)
+			sudo /etc/init.d/rpimonitor update
 			# echo http:\/\/$pihostname.local:8888
 			# chromium-browser http:\/\/$pihostname.local:8888
 			# chromium-browser http://pi4brokesd.local:8888/
@@ -17109,6 +17288,185 @@ if [[ ( "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" || "$what_linux_name" 
 				else
 					echo This message should not be visible.
 				fi
+				cat <<EOF | sudo tee /usr/share/rpimonitor/web/css/rpimonitor.css >/dev/null
+/* 
+ * This file is part of RPi-Monitor project
+ * 
+ * Copyright 2013-2014 - Xavier Berger - http://rpi-experiences.blogspot.fr/
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * 
+ */
+/* Main marketing message and start button */
+.jumbotron {
+  /*margin: 40px 180px 180px;*/
+  text-align: center;
+}
+.jumbotron h1 {
+  font-size: 72px;
+  line-height: 1;
+}
+.jumbotron .btn {
+  font-size: 21px;
+  padding: 14px 24px;
+}
+
+/* Move content away from navbar */
+body { 
+  padding-top: 50px;
+/*Dark Mode*/
+  background-color: #1a1a1a !important;
+  color: rgb(150, 150, 150) !important;
+/*Dark Mode*/
+}
+
+/* Move rrd graph away from navbar */
+#mygraph {
+  margin-top: 30px;
+}
+
+/* Draw a progression bar during rrd load */
+#preloader {
+  position:fixed;
+  z-index: 100;  
+  top:50%;  
+  left:50%;  
+  margin:-100px 0 0 -100px;  
+  width:200px;  
+  height:200px;  
+}
+
+.Title {
+  float: left;
+  font-family: Tahoma, Helvetica;
+  font-size: 21px;
+  padding-left: 30px;
+  width: 250px;
+}
+
+.Text {
+  float: left;
+  font-family: Tahoma, Helvetica;
+  font-size: 13px;
+  line-height: 13px;
+  padding-left: 30px;
+  padding-right: 30px;
+  padding-top: 15px;
+  width: 518px;
+  white-space: nowrap;
+}
+
+.popover-content {
+    line-height: 16px;
+}
+
+.popover {
+  max-width: 450px;
+}
+
+#shellinaboxframe,
+#shellinaboxdiv {
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.justgage {
+  display: inline-block;
+}
+
+.row {
+   display: inline-block;
+}
+@media screen and (min-width: 1025px) {
+  .column-fluid {
+    -webkit-column-rule: 1px solid #f0f0f0;
+    -moz-column-rule: 1px solid #f0f0f0;
+    column-rule: 1px solid #f0f0f0;
+  }
+}
+@media screen and (min-width: 1025px) and (max-width: 1526px) {
+  .column-fluid {
+    -webkit-column-count: 2;
+    -moz-column-count: 2;
+    column-count: 2;
+  }
+}
+@media screen and (min-width: 1526px) {
+  .column-fluid {
+    -webkit-columns-count: 3;
+    -moz-column-count: 3;
+    column-count: 3;
+  }
+}
+
+/*--- -- --- -- ---*/
+/* -- DARK MODE -- */
+/*--- -- --- -- ---*/
+
+/* Nav & Menu */
+.dropdown-menu,
+.navbar-inverse .navbar-nav > .active > a,
+.navbar-inverse .navbar-nav > .active > a:focus,
+.navbar-inverse .navbar-nav > .active > a:hover {
+	background-color: #3c3c3c !important;
+}
+
+.dropdown-menu > li > a {
+	color: #b4b4b4 !important;
+}
+
+.dropdown-menu > li > a:hover {
+	background-color: #6a6a6a !important;
+	color: white !important;
+}
+
+.btn,
+input[type="button"],
+select {
+	background-color: #222222;
+	color: lightgray;
+}
+
+.btn:hover,
+input[type="button"]:hover,
+select:hover {
+	color: gray;
+}
+
+/* Addons */
+.panel-default > .panel-heading {
+	background-color: #6a6a6a !important;
+	color: white !important;
+}
+
+.panel-body {
+	background-color: #3c3c3c;
+	color: white;
+}
+
+/* Options */
+.modal-content {
+	background-color: #3c3c3c !important;
+	color: white;
+}
+
+/*--- -- --- -- ---*/
+/* -- DARK MODE -- */
+/*--- -- --- -- ---*/
+EOF
+				<<comment_EOF_delete
+				echo Old version of RPI Monitor Settings
 				cat <<EOF | sudo tee /usr/share/rpimonitor/web/css/rpimonitor.css >/dev/null
 /*--- -- --- -- ---*/
 /* -- DARK MODE -- */
@@ -17198,6 +17556,7 @@ select:hover {
 /* -- DARK MODE -- */
 /*--- -- --- -- ---*/
 EOF
+comment_EOF_delete
 				# Dark Mode
 				sudo service rpimonitor restart
 				echo
@@ -17323,19 +17682,19 @@ EOF
 			if [ "$rpi_monitor_test_output_1" == "y" ]; then
 				# Test Section to verify this works for RPi-Monitor
 				drawpile_abuse_report_installation_status=y
-				drawpile_afk_kick_installation_status=n
+				drawpile_afk_kick_installation_status=y
 				drawpile_monitor_installation_status=y
-				dp_srv_startup
+				dp_srv_startup=2
 				fail2ban_status=y
 				
 				# Value 2 is let's encrypt, 1 is for self signed certificates, and 3 is disabled.
-				ssl_encryption_config=2
+				ssl_encryption_config=1
 				
 				# yes must be explicitly typed out.
 				Pi_Hole_Status=yes
 				
 				# Can be values 1 through 3 to be enabled
-				samba_choice=1
+				samba_choice=3
 			fi
 			
 			rpi_monitor_test_output_2=n
@@ -17970,6 +18329,7 @@ Name=RPi-Monitor
 Comment=RPi-Monitor Web Page
 Terminal=false
 Exec=/usr/bin/chromium %U http://localhost:8888
+#Exec=chromium-browser http://localhost:8888
 Type=Application
 #Icon=/usr/share/rpimonitor/web/img/logo.png
 Icon=$option_loc_4/drawpile_icons/rpi-logo-img.png
@@ -17987,6 +18347,7 @@ EOF
 Name=RPi-Monitor
 Comment=RPi-Monitor Web Page
 Terminal=false
+#Exec=/usr/bin/chromium %U http://localhost:8888
 Exec=chromium-browser http://localhost:8888
 Type=Application
 #Icon=/usr/share/rpimonitor/web/img/logo.png
@@ -18008,7 +18369,20 @@ EOF
 	else
 		echo "This message should not be visible."
 	fi
-else	
+else
+	<<comment_EOF_delete
+	echo "${bold}${red}Github project not maintained and no longer available as of 2022-06-23.${normal}"
+	# https://github.com/XavierBerger/RPi-Monitor/commit/2831cfc878a7566c6e5d546fc18fdf0d2bca2053
+	echo "${bold}${red}     Noticed no longer in repo as of 2026-04-20...${normal}"
+	echo "${bold}${red}     Skipping installation prompt for RPi-Monitor.${normal}"
+	echo
+	echo "https://github.com/XavierBerger/RPi-Monitor"
+	echo
+	echo
+	echo "Possible Alternative"
+	echo "https://github.com/nekromoff/rpi-monitor-dashboard"
+comment_EOF_delete
+	
 	echo "${bold}${red}Not on Raspberry Pi, skipping installation prompt for RPi-Monitor.${normal}"
 	RPi_Monitor_Status=2
 	sudo sed -i '\!^RPi_Monitor_Status =!{h;s!=.*!= '"$RPi_Monitor_Status"'!};${x;\!^$!{s!!RPi_Monitor_Status = '"$RPi_Monitor_Status"'!;H};x}' $app_installation_status_file
@@ -19755,19 +20129,24 @@ if [ "$install_all_packages" == "y" ] || [ "$install_all_packages" == "Y" ] || [
 		echo
 		echo "sudo apt update"
 		echo "sudo apt upgrade"
+		echo "sudo reboot"
 		echo "sudo do-release-upgrade"
 		echo "sudo reboot"
 	elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
-		if 
-		[[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Fourty One)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Fourty Two)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]]; then
+		if [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Fourty Three)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Fourty Four)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]]; then
 			echo "${bold}${red}Read more here:${normal}"
 			echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/"
 			echo
 			echo "sudo dnf --refresh upgrade"
 			echo "sudo reboot"
-			echo "sudo dnf system-upgrade download --releasever=42"
+			echo "sudo dnf system-upgrade download --releasever=45"
+			echo
+			echo "Pay attention to the instructions at the end of this command. It may"
+			echo "a different command to run for the reboot upgrade."
+			echo
 			# Digital Ocean --> Transaction stored to be performed offline. Run `dnf5 offline reboot` to reboot and run the transaction. To cancel the transaction and delete the downloaded files, use `dnf5 offline clean`.
-			echo "sudo dnf system-upgrade reboot"
+			# echo "sudo dnf system-upgrade reboot"
+			echo "sudo dnf5 offline reboot"
 		else
 			echo "${bold}${red}Read more here:${normal}"
 			echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/"
@@ -19775,6 +20154,10 @@ if [ "$install_all_packages" == "y" ] || [ "$install_all_packages" == "Y" ] || [
 			echo "sudo dnf --refresh upgrade"
 			echo "sudo reboot"
 			echo "sudo dnf system-upgrade download --releasever=##"
+			echo
+			echo "Pay attention to the instructions at the end of this command. It may"
+			echo "a different command to run for the reboot upgrade."
+			echo
 			echo "sudo dnf system-upgrade reboot"
 			echo
 			echo "Where '##' is two versions ahead of your currently installed version,"
