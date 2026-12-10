@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=2.996003953
+drawpilescriptversion=2.996003954
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -638,6 +638,8 @@ function fedora_upgrade_instructions_function () {
 	echo
 	echo "${bold}${yellow}Use these commands to prep upgrade:${normal}"
 	echo "     sudo dnf -q -y upgrade --refresh"
+	echo
+	echo "     sudo reboot"
 	# Apparently, this step is not necessary.
 	# echo "     sudo dnf install -y -q dnf-plugin-system-upgrade"
 	echo "     sudo dnf system-upgrade download --releasever=$fedora_upgrade_suggest____ver" 
