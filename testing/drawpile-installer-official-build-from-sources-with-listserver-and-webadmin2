@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=2.996003952
+drawpilescriptversion=2.996003953
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -544,45 +544,170 @@ function useradd_and_groupadd_function () {
 	# sudo rm -R /home/drawpileuser
 	# sudo groupdel drawpileread
 }
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
+function upgrade_instructions_general_warning_function () {
+	echo "${bold}${red}Please be aware that updating the system may cause Drawpile or various packages "
+	echo "to not work, so the server may need to be recompiled/built via the script. The "
+	echo "very first set of instructions for bypassing the version check and compiling "
+	echo "regardless of version numbers is found immediately upon running the script."
+	echo
+	echo "Instructions may vary between different versions or systems, be sure to read"
+	echo "documentation carefully before proceeding, as some updates have the potential"
+	echo "to break functionality of the server. If your online server service provides"
+	echo "disk image backups, it's not a bad idea to make one before doing any major"
+	echo "upgrades to ensure everything works or you can go back to a previous version."
+	echo
+	echo "Updates can protect against vulnerabilities that might be exploited by bad"
+	echo "actors to use your server for their own purpose. Automated attacks with bots"
+	echo "happen all the time, like a time where I forgot to secure SSH and in a week,"
+	echo "had 12,000 or so failed login attempts. This is just one example, so it's"
+	echo "important to back up data to your local machine or use an online backup for"
+	echo "a remote machine when possible."
+	echo
+	echo "The script cannot do this for you. Make notes on the required steps because"
+	echo "reboots will be required, system info changes, and/or additional prompts "
+	echo "occur that the script cannot possibly answer for you.${normal}"
+}
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
+function debian_upgrade_instructions_function () {
+	echo "${bold}${red}Read more here:${normal}"
+	echo "     https://www.debian.org/doc/manuals/debian-faq/uptodate.en.html"
+	echo
+	echo "sudo apt-get update"
+	echo "sudo apt-get dist-upgrade"
+	echo "sudo reboot"
+}
 
-function fedora_end_of_life_function () {
-	fedora_release_recommended=39
-	fedora_release_minimum=38
-	
-	echo "${bold}${red}It is not recommended to continue without updating${normal}"
-	echo "${bold}${red}to a new, supported version ($fedora_release_minimum or higher).${normal}"
+function raspbian_upgrade_instructions_function () {
+	echo "${bold}${red}Upgrading the operating system itself does not appear to be recommended. ${normal}"
+	echo "${bold}${red}They simply seem to encourage you to image a new microSD card and copy ${normal}"
+	echo "${bold}${red}your configuration to the new SD card.${normal}"
 	echo
-	echo "${bold}${red}Version 33 at minimum should work with Drawpile Beta 2.2 server${normal}"
-	echo "${bold}${red}as of 2023-09-16, though the latest version $fedora_release_recommended ${normal}"
-	echo "${bold}${red}is recommended for security reasons. However, don't go up more than 2${normal}"
-	echo "${bold}${red}versions at one time (it won't work). You may need to reboot again${normal}"
-	echo "${bold}${red}after the update has completed. ${normal}"
+	echo "${bold}${red}Read more here:${normal}"
+	echo "     https://www.raspberrypi.com/documentation/computers/os.html"
+	echo "     https://www.raspberrypi.com/documentation/computers/os.html#upgrade"
+	echo
+	echo "${bold}${red}The instructions provided below ${normal}"
+	echo "${bold}${red}OFFERS NO GUARANTEES THAT IT WILL WORK. ${normal}"
 	echo 
-	echo "${bold}${white}${underline}https://docs.fedoraproject.org/en-US/releases/eol/${normal}"
+	echo "apt-get update"
+	echo "sudo apt full-upgrade"
+	echo "sudo rpi-update"
+	echo "sudo reboot"
 	echo
+}
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
+function ubuntu_upgrade_instructions_function () {
+	echo "${bold}${red}Read more here:${normal}"
+	echo "     https://documentation.ubuntu.com/server/how-to/software/upgrade-your-release/index.html"
+	echo
+	echo "sudo apt update"
+	echo "sudo apt upgrade"
+	echo "sudo reboot"
+	echo "sudo do-release-upgrade"
+	echo "sudo reboot"
+}
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
+function fedora_upgrade_variables_function () {
+	# Not Currently used anywhere.
+	fedora_release_max_available=45
+	# Minimum suggestion, not used in arithmetic.
+	fedora_release_______minimum=43
+	
+	# Used for suggested Fedora version, and arithmetic upgrade to max value
+	fedora_release___recommended=45
+	# Don't forget to use this variable when calling function!!
+	# fedora_release_current___ver=""
+	
+	# (condition ? value_if_true : value_if_false).
+	fedora_upgrade_suggest____ver=$(( (fedora_release_current___ver + 2) > fedora_release___recommended ? fedora_release___recommended : (fedora_release_current___ver + 2) ))
+}
+
+function fedora_upgrade_instructions_function () {
+	fedora_upgrade_variables_function
+	echo "${bold}${red}Read more here:${normal}"
+	echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/"
+	echo
+	echo "${bold}${red}Fedora recommends backups of data before ${normal}"
+	echo "${bold}${red}completing upgrades, as every system ${normal}"
+	echo "${bold}${red}upgrade is potentially risky. ${normal}"
 	echo
 	echo "${bold}${yellow}Use these commands to prep upgrade:${normal}"
-	echo "     sudo dnf --refresh upgrade"
-	echo "     sudo dnf install -y -q dnf-plugin-system-upgrade"
-	echo "     sudo dnf system-upgrade download --releasever=$fedora_release_recommended" # echo "     sudo dnf system-upgrade download --releasever=32"
+	echo "     sudo dnf -q -y upgrade --refresh"
+	# Apparently, this step is not necessary.
+	# echo "     sudo dnf install -y -q dnf-plugin-system-upgrade"
+	echo "     sudo dnf system-upgrade download --releasever=$fedora_upgrade_suggest____ver" 
 	echo
-	echo "${bold}${yellow}Use this command to start upgrade:${normal}"
-	echo "     sudo dnf system-upgrade reboot"
+	echo "${bold}${yellow}Use this command to start upgrade,${normal}"
+	echo "${bold}${yellow}     the reboot process will start immediately.${normal}"
+	echo "${bold}${yellow}     make any notes to refer to later right now.${normal}"
+	
+	if (( "$fedora_release_current___ver" >= "41")); then
+		echo "     sudo dnf offline reboot"
+		echo
+		echo "The reboot process may take around 10-30 minutes to complete."
+		echo
+		echo "${bold}${yellow}To cancel the upgrade and delete downloaded files:${normal}"
+		echo "     sudo dnf offline clean"
+	elif (( "$fedora_release_current___ver" >= "1" && "$fedora_release_current___ver" <= "40" )); then
+		# echo "     ${bold}${yellow}If dnf reports that dnf offline is${normal}"
+		# echo "     ${bold}${yellow}not a valid command, typical on Fedora 40 and earlier${normal}"
+		# echo "     ${bold}${yellow}with DNF 4, run:${normal}"
+		echo "     sudo dnf system-upgrade reboot"
+		echo
+		echo "The reboot process may take around 10-30 minutes to complete."
+		echo
+		echo "${bold}${yellow}Remove cached metadata and transaction:${normal}"
+		echo "     dnf system-upgrade clean"
+		echo "${bold}${yellow}Remove cached packages:${normal}"
+		echo "     dnf clean packages"
+	else
+		echo "This message for Fedora upgrade instructions should not be visible, report this error."
+	fi
+	
 	echo
-	echo "${bold}${yellow}Remove cached metadata and transaction:${normal}"
-	echo "     dnf system-upgrade clean"
-	echo "${bold}${yellow}Remove cached packages:${normal}"
-	echo "     dnf clean packages"
-	echo
+	echo "${bold}${yellow}For Optional post-upgrade tasks, refer to this article:${normal}"
+	echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/#sect-optional-post-upgrade-tasks"
+
 	# Failing that, you may need to remove old kernels.
 	# https://haydenjames.io/fix-least-xmb-space-needed-boot-filesystem/
 	# df -h
 	#
 	# https://almalinux.discourse.group/t/cleaning-old-kernels-alternatives-to-package-cleanup-oldkernels/695
 	# dnf remove $(dnf repoquery --installonly --latest-limit=-2 -q)
-	echo "Waiting 30 seconds before continuing script."
+}
+
+function fedora_end_of_life_function () {
+	fedora_upgrade_variables_function
+
+	echo "${bold}${red}It is not recommended to continue without updating${normal}"
+	echo "${bold}${red}to a new, supported version ($fedora_release_______minimum or higher).${normal}"
+	echo
+	upgrade_instructions_general_warning_function
+	echo
+	echo "${bold}${red}When updating Fedora, do not go up more than 2 versions at one time ${normal}"
+	echo "${bold}${red}(it will not work). You may need to reboot again after the update has ${normal}"
+	echo "${bold}${red}been completed. If it fails, consider a fresh install. ${normal}"
+	
+	echo "${bold}${red} ** NOTE: ** ${normal}"
+	echo "${bold}${red}Version 33 at minimum should work with Drawpile Beta 2.2 server${normal}"
+	echo "${bold}${red}as of 2023-09-16, though the latest version $fedora_release___recommended ${normal}"
+	echo "${bold}${red}is recommended for security reasons. ${normal}"
+	echo 
+	echo "${bold}${white}${underline}https://docs.fedoraproject.org/en-US/releases/eol/${normal}"
+	echo
+	echo
+	fedora_upgrade_instructions_function
+	echo
+	echo
+	echo "Waiting 30 seconds before continuing script."	
 	sleep 30
 }
+# ----------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------
 function wget_or_wget2_non_fedora_function () {
 	wget_or_wget2_quiet_progress="wget -q --show-progress"
@@ -591,29 +716,289 @@ function wget_or_wget2_non_fedora_function () {
 }
 
 function wget_or_wget2_fedora_function () {
-	wget_or_wget2_quiet_progress="wget -q --force-progress"
+	fedora_wget_or_wget2____type=$( wget --help | head -n 1 | awk '{ print $2 }' )
+	fedora_wget_or_wget2_descrip=$( wget --help | head -n 1 | cut -d ' ' -f 5- )
+	
+	fedora_wget_or_wget2_version=$( wget --help | head -n 1 | awk '{ print $3 }' )	
+	
+	if [[ "$fedora_wget_or_wget2____type" == "Wget" && "$fedora_wget_or_wget2_descrip" == "non-interactive network retriever." ]] || [[ "$fedora_wget_or_wget2____type" == "Wget2" && "$fedora_wget_or_wget2_descrip" == "multithreaded metalink/file/website downloader" ]]; then
+		# Strict Check - Must match name and description.
+		if [[ "$fedora_wget_or_wget2____type" == "Wget" && "$fedora_wget_or_wget2_descrip" == "non-interactive network retriever." ]]; then
+			fedora_wget_or_wget2_use_type=wget1
+			wget_or_wget2_non_fedora_function
+		else
+			# elif [[ "$fedora_wget_or_wget2____type" == "Wget2" && "$fedora_wget_or_wget2_descrip" == "multithreaded metalink/file/website downloader" ]]; then
+			fedora_wget_or_wget2_use_type=wget2
+			wget_or_wget2_quiet_progress="wget -q --force-progress"
+		fi
+	elif [[ "$fedora_wget_or_wget2_descrip" == "non-interactive network retriever." ]] || [[ "$fedora_wget_or_wget2_descrip" == "multithreaded metalink/file/website downloader" ]]; then
+		# Slightly less strict check, must match description exactly.
+		if [[ "$fedora_wget_or_wget2_descrip" == "non-interactive network retriever." ]]; then
+			fedora_wget_or_wget2_use_type=wget1
+			wget_or_wget2_non_fedora_function
+		else
+			# elif [[ "$fedora_wget_or_wget2____type" == "Wget2" && "$fedora_wget_or_wget2_descrip" == "multithreaded metalink/file/website downloader" ]]; then
+			fedora_wget_or_wget2_use_type=wget2
+			wget_or_wget2_quiet_progress="wget -q --force-progress"
+		fi
+	else
+		# elif [[ "$fedora_wget_or_wget2____type" == "Wget" ]] || [[ "$fedora_wget_or_wget2____type" == "Wget2" ]]; then
+		# Least strict check, only needs to match name of utility.
+		if [[ "$fedora_wget_or_wget2____type" == "Wget" ]]; then
+			fedora_wget_or_wget2_use_type=wget1
+			wget_or_wget2_non_fedora_function
+		else
+			# elif [[ "$fedora_wget_or_wget2____type" == "Wget2" && "$fedora_wget_or_wget2_descrip" == "multithreaded metalink/file/website downloader" ]]; then
+			fedora_wget_or_wget2_use_type=wget2
+			wget_or_wget2_quiet_progress="wget -q --force-progress"
+		fi
+	fi
+}
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
+function date_end_of_support_stored_in_system () {
+	if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
+		fedora_support_end_date=$( cat /etc/os-release | grep -i "^SUPPORT_END=" | awk '{$1=$1};1' | cut -d'=' -f2 )
+		current_epoch=$(date -d "$(date +%Y-%m-%d)" +%s)
+		echo 
+		echo
+		echo "The information below was retrieved from the local system."
+		echo "     Fedora saved data in system may differ from information"
+		echo "     looked up online, this serves as a warning for security"
+		echo "     and updates to the system."
+		echo
+		if [ "$current_epoch" -ge "$target_epoch" ]; then
+			echo -e "${red}End of Support :                 $fedora_support_end_date ${normal}"
+		else
+			echo -e "${green}End of Support :                 $fedora_support_end_date ${normal}"
+			
+		fi
+	else
+		# Debian, Ubuntu
+		bash -s << 'eof_script'			
+			echo 
+			echo
+			echo "The information below was retrieved from the local system."
+			echo "     This saved data in system may differ from information"
+			echo "     looked up online, this serves as a warning for security"
+			echo "     and updates to the system."
+			echo
+			set -euo pipefail
+
+			source /etc/os-release
+			csv_file="/usr/share/distro-info/${ID}.csv"
+
+			if [[ ! -f "$csv_file" ]]; then
+			  echo "Error: $csv_file not found. Install 'distro-info-data' first."
+			  exit 1
+			fi
+
+			header=$(head -n 1 "$csv_file")
+			row=$(grep ",${VERSION_CODENAME}," "$csv_file" || true)
+
+			if [[ -z "$row" ]]; then
+			  echo "Release '$VERSION_CODENAME' not found in $csv_file."
+			  exit 1
+			fi
+
+			echo "=== $PRETTY_NAME ==="
+			awk -F',' -v h="$header" -v r="$row" '
+			BEGIN {
+			  split(h, keys, ",")
+			  split(r, vals, ",")
+			  for (i = 1; i <= length(keys); i++) {
+				printf "%-15s %s\n", keys[i] ":", (vals[i] == "" ? "N/A" : vals[i])
+			  }
+			}'
+eof_script
+	fi
 }
 
+function date_color_end_of_support () {
+	# cat /etc/os-release
+	# Debian & Raspbian		- Uses End of Life and Long Term Support				( https://www.debian.org/releases/ )
+	# Ubuntu				- Only uses End of Standard Support and End of Life. 	( https://ubuntu.com/project/docs/release-team/list-of-releases/ )
+	# Fedora				- Only uses End of Life									( https://docs.fedoraproject.org/en-US/releases/eol/ )
+	# ----------------------------------------------------------------------------------
+	if [ ! -z "$released_on_date" ]; then
+		target_epoch=$(date -d "$released_on_date" +%s)
+		cutoff_epoch_5=$(date -d "5 years ago" +%s)
+		cutoff_epoch_10=$(date -d "10 years ago" +%s)
+		
+		if [ "$target_epoch" -lt "$cutoff_epoch_10" ]; then
+		    echo -e "${red}Version was released on :        $released_on_date ${normal}"
+			echo -e "${red}     More than 10 years ago.${normal}"
+		elif [ "$target_epoch" -lt "$cutoff_epoch_5" ]; then
+		    echo -e "${yellow}Version was released on :        $released_on_date ${normal}"
+			echo -e "${red}     More than 5 years ago.${normal}"
+		else
+		    echo -e "${green}Version was released on :        $released_on_date ${normal}"
+		fi
+	fi
+	# ----------------------------------------------------------------------------------
+	if [ ! -z "$support_001_date" ]; then
+		# Convert target date and current date (at midnight) to epoch seconds
+		target_epoch=$(date -d "$support_001_date" +%s)
+		current_epoch=$(date -d "$(date +%Y-%m-%d)" +%s)
+
+		if [ "$current_epoch" -ge "$target_epoch" ]; then
+			if [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
+				# Applies to Ubuntu
+				echo -e "${red}End of Standard Support was :    $support_001_date ${normal}"
+			else
+				# Applies to Debian, Raspbian, Fedora
+				echo -e "${red}End of Life Support was :        $support_001_date ${normal}"
+			fi
+		else
+			if [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
+				# Applies to Ubuntu
+				echo -e "${green}End of Standard Support is on :  $support_001_date ${normal}"
+			else
+				# Applies to Debian, Raspbian, Fedora
+				echo -e "${green}End of Life Support on :         $support_001_date ${normal}"
+			fi
+		fi
+	fi
+	# ----------------------------------------------------------------------------------	
+	if [ ! -z "$support_002_date" ]; then
+		# Convert target date and current date (at midnight) to epoch seconds
+		target_epoch=$(date -d "$support_002_date" +%s)
+		current_epoch=$(date -d "$(date +%Y-%m-%d)" +%s)
+
+		if [ "$current_epoch" -ge "$target_epoch" ]; then
+			if [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
+				# Applies to Ubuntu. Not used in Fedora.
+				echo -e "${red}End of Life was :                $support_002_date ${normal}"
+			else
+				# Applies to Debian, Raspbian. Not used in Fedora.
+				echo -e "${red}End of Long Term Support was :   $support_002_date ${normal}"
+			fi
+		else
+			if [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
+				# Applies to Ubuntu. Not used in Fedora.
+				echo -e "${green}End of Life on :                 $support_002_date ${normal}"
+			else
+				# Applies to Debian, Raspbian. Not used in Fedora.
+				echo -e "${green}End of Long Term Support on :    $support_002_date ${normal}"
+			fi
+		fi
+	fi
+	# ----------------------------------------------------------------------------------
+	released_on_date=""
+	support_001_date=""
+	support_002_date=""
+}
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
 wget_or_wget2_non_fedora_function
 
 if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ] || [ "$what_linux_name" == "NAME=\"Raspbian GNU/Linux\"" ]; then
 	apt_get_function
 	adduser_and_addgroup_function
-	if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 9 (stretch)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 9 (stretch)\"" ]; then
+	# Debian & Raspbian		- Uses End of Life and Long Term Support
+	# Debian Release Dates
+	# 	https://www.debian.org/releases/
+	#
+	# Raspbian Debian Releases
+	# 	https://raspberrytips.com/raspberry-pi-os-versions/
+	#	https://downloads.raspberrypi.com/raspios_arm64/images/
+	#	https://downloads.raspberrypi.com/raspios_armhf/images/
+	
+	if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 13 (trixie)\"" ]; then
 		debian_x86_64_vs_arm_function
-		echo "${bold}${green}Debian GNU/Linux 9 (stretch)${normal}"
-	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 10 (buster)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 10 (buster)\"" ]; then
-		debian_x86_64_vs_arm_function
-		echo "${bold}${green}Debian GNU/Linux 10 (buster)${normal}"
-	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 11 (bullseye)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 11 (bullseye)\"" ]; then
-		debian_x86_64_vs_arm_function
-		echo "${bold}${green}Debian GNU/Linux 11 (bullseye)${normal}"
+		echo "${bold}${green}Debian GNU/Linux 13 (trixie)${normal}"
+		
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"" ]; then
+			released_on_date="2025-08-09"
+			support_001_date="2028-08-09"
+			support_002_date="2030-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 13 (trixie)\"" ]; then
+			released_on_date="2025-10-02"
+			support_001_date="2028-08-09"
+			support_002_date="2030-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		else
+			echo "This message should not be visible."
+		fi
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 12 (bookworm)\"" ]; then
 		debian_x86_64_vs_arm_function
 		echo "${bold}${green}Debian GNU/Linux 12 (bookworm)${normal}"
-	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 13 (trixie)\"" ]; then
+		
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"" ]; then
+			released_on_date="2023-06-10"
+			support_001_date="2026-07-11"
+			support_002_date="2028-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 12 (bookworm)\"" ]; then
+			released_on_date="2023-10-11"
+			support_001_date="2026-07-11"
+			support_002_date="2028-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		else
+			echo "This message should not be visible."
+		fi
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 11 (bullseye)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 11 (bullseye)\"" ]; then
 		debian_x86_64_vs_arm_function
-		echo "${bold}${green}Debian GNU/Linux 13 (trixie)${normal}"
+		echo "${bold}${green}Debian GNU/Linux 11 (bullseye)${normal}"
+		
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 11 (bullseye)\"" ]; then
+			released_on_date="2021-08-14"
+			support_001_date="2024-08-14"
+			support_002_date="2026-08-31"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 11 (bullseye)\"" ]; then
+			released_on_date="2021-11-08"
+			support_001_date="2024-08-14"
+			support_002_date="2026-08-31"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		else
+			echo "This message should not be visible."
+		fi
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 10 (buster)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 10 (buster)\"" ]; then
+		debian_x86_64_vs_arm_function
+		echo "${bold}${green}Debian GNU/Linux 10 (buster)${normal}"
+		
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 10 (buster)\"" ]; then
+			released_on_date="2019-07-06"
+			support_001_date="2022-09-10"
+			support_002_date="2024-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 10 (buster)\"" ]; then
+			released_on_date="2019-06-24"
+			support_001_date="2022-09-10"
+			support_002_date="2024-06-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		else
+			echo "This message should not be visible."
+		fi
+	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 9 (stretch)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 9 (stretch)\"" ]; then
+		debian_x86_64_vs_arm_function
+		echo "${bold}${green}Debian GNU/Linux 9 (stretch)${normal}"
+		
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Debian GNU/Linux 9 (stretch)\"" ]; then
+			released_on_date="2017-06-17"
+			support_001_date="2020-07-18"
+			support_002_date="2022-07-01"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Raspbian GNU/Linux 9 (stretch)\"" ]; then
+			released_on_date="2017-08-17"
+			support_001_date="2020-07-18"
+			support_002_date="2022-07-01"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+		else
+			echo "This message should not be visible."
+		fi
 	else
 		echo "${bold}${red}Unable to identify if supported. Exiting script.${normal}"
 		echo
@@ -623,42 +1008,111 @@ if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ] || [ "$what_linux_name"
 		echo "Raspbian or Debian : $verify_if_this_is_raspbian_or_debian"
 		echo "Pi Model           : $verify_pi_model"
 		echo
+		date_end_of_support_stored_in_system
+		echo
 		sleep 30
 		exit
 	fi
 elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 	apt_get_function
 	adduser_and_addgroup_function
+	# Ubuntu				- Only uses End of Standard Support and End of Life. 
+	# Ubuntu List of Releases
+	#	https://ubuntu.com/project/docs/release-team/list-of-releases/
+	# Release Cycle - https://ubuntu.com/about/release-cycle
+	
 	if [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"" ]; then
-		echo "${bold}${yellow}Running Ubuntu 26.04.1 LTS.${normal}"	
+		echo "${bold}${yellow}Running Ubuntu 26.04.1 LTS.${normal}"
+		released_on_date="2026-08-27"
+		support_001_date="2031-05-01"
+		support_002_date="2041-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"" ]; then
-		echo "${bold}${yellow}Running Ubuntu 24.04.5 LTS.${normal}"	
+		echo "${bold}${yellow}Running Ubuntu 24.04.5 LTS.${normal}"
+		released_on_date="2026-09-10"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"" ]; then
-		echo "${bold}${yellow}Running Ubuntu 24.04.4 LTS.${normal}"	
+		echo "${bold}${yellow}Running Ubuntu 24.04.4 LTS.${normal}"
+		released_on_date="2026-02-12"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"" ]; then
 		echo "${bold}${yellow}Running Ubuntu 24.04.3 LTS.${normal}"
+		released_on_date="2025-08-07"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.2 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04.2 LTS.${normal}"
+		released_on_date="2025-02-20"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04.1 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04.1 LTS.${normal}"
+		released_on_date="2024-08-29"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 24.04 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 24.04 LTS.${normal}"
+		released_on_date="2024-04-25"
+		support_001_date="2029-06-01"
+		support_002_date="2039-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.5 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.5 LTS.${normal}"
+		released_on_date="2024-09-12"
+		support_001_date="2027-06-01"
+		support_002_date="2037-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.4 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.4 LTS.${normal}"
+		released_on_date="2024-02-22"
+		support_001_date="2027-06-01"
+		support_002_date="2037-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.3 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.3 LTS.${normal}"
+		released_on_date="2023-08-10"
+		support_001_date="2027-06-01"
+		support_002_date="2037-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.2 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.2 LTS.${normal}"
+		released_on_date="2023-02-23"
+		support_001_date="2027-06-01"
+		support_002_date="2037-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Ubuntu 22.04.1 LTS\"" ]; then
 		echo "${bold}${green}Running Ubuntu 22.04.1 LTS.${normal}"
+		released_on_date="2022-08-11"
+		support_001_date="2027-06-01"
+		support_002_date="2037-04-01"
+		date_color_end_of_support
+		date_end_of_support_stored_in_system
 	elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 		echo "${bold}${yellow}Running Ubuntu, version may not be supported.${normal}"
 		echo
 		echo "Linux Name         : $what_linux_name"
 		echo "Linux Flavor       : $what_linux_flavor"
 		echo "Architecture       : $what_architecture"
+		echo
+		date_end_of_support_stored_in_system
 		echo
 		sleep 30
 	else
@@ -668,11 +1122,19 @@ elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
 		echo "Linux Flavor       : $what_linux_flavor"
 		echo "Architecture       : $what_architecture"
 		echo
+		date_end_of_support_stored_in_system
+		echo
 		sleep 30
 		exit
 	fi	
 elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
 	# Was for Firewall-cmd which is currently commented out. 
+	
+	# Fedora				- Only uses End of Life
+	# Wikipedia - Fedora Linux release history
+	#	https://en.wikipedia.org/wiki/Fedora_Linux_release_history
+	# Unsupported Fedora Linux releases
+	#	https://docs.fedoraproject.org/en-US/releases/eol/
 	what_fedora_variant=$( cat /etc/*-release | grep -i "^VARIANT_ID" )
 	#
 	what_fedora_variant_name=$( cat /etc/*-release | grep -i "^VARIANT_ID" | cut -d "=" -f2 )
@@ -690,55 +1152,170 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 	useradd_and_groupadd_function
 	check_root_or_sudo_access_function	
 	if [ "$what_fedora_variant_name" == "server" ]; then
-		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Server 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support expected 2027-12.${normal}"
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Forty Seven)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 47.${normal}" && echo "${bold}${yellow}Testing support imminent...${normal}"
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2027-10-26"
+			support_001_date=""
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="47"
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Forty Six)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 46.${normal}" && echo "${bold}${yellow}Testing support imminent...${normal}"
+			wget_or_wget2_fedora_function
+			
+			released_on_date="2027-04-20"
+			support_001_date=""
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="46"
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Server 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}"
+			wget_or_wget2_fedora_function
+			
+			released_on_date="2026-11-03"
+			support_001_date="2027-12-08"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="45"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Forty Four)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Server 44.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2027-06-02.${normal}"
+			echo "${bold}${yellow}Running Fedora Server 44.${normal}"
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2026-04-28"
+			support_001_date="2027-06-02"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="44"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Forty Three)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Server 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-12-02.${normal}"
+			echo "${bold}${yellow}Running Fedora Server 42.${normal}"
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2025-10-28"
+			support_001_date="2026-12-02"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="43"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Server 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-05-13.${normal}"
+			echo "${bold}${yellow}Running Fedora Server 42.${normal}"
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2025-04-15"
+			support_001_date="2026-05-27"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="42"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Server 41.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2025-11-19.${normal}"
+			echo "${bold}${yellow}Running Fedora Server 41.${normal}"
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2024-10-29"
+			support_001_date="2025-12-15"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="41"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 40.${normal}" && echo "${bold}${yellow}End of Life support is 2025-05-28.${normal}"
+			echo "${bold}${green}Running Fedora Server 40.${normal}"
 			
 			# Replace wget with wget2 (a modern implementation of wget intended to replace wget 1.x) as the provider of wget.
 			#      https://discussion.fedoraproject.org/t/f40-change-proposal-wget2-as-wget/96422/5
 			# Developer of wget says wget2 should be used with wget, not in place of wget. Stupid idea of Fedora.
 			#      https://github.com/rockdaboot/wget2/issues/314#issuecomment-2080858803
 			wget_or_wget2_fedora_function
-			
+			released_on_date="2024-04-23"
+			support_001_date="2025-05-13"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="40"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Server Edition)\"" ] || [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Thirty Nine)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 39.${normal}" && echo "${bold}${yellow}End of Life support is 2024-11-12.${normal}"
+			echo "${bold}${green}Running Fedora Server 39.${normal}"
+			released_on_date="2023-11-07"
+			support_001_date="2024-11-26"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="39"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 38 (Server Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 38.${normal}" && echo "${bold}${yellow}End of Life support is 2024-05-14.${normal}"
+			echo "${bold}${green}Running Fedora Server 38.${normal}"
+			released_on_date="2023-04-18"
+			support_001_date="2024-05-21"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="38"
 			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 37 (Server Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Server 37.${normal}" && echo "${bold}${yellow}End of Life support is 2023-11-14.${normal}"
+			echo "${bold}${green}Running Fedora Server 37.${normal}"
+			released_on_date="2022-11-15"
+			support_001_date="2023-12-05"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="37"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 36 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 36 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 36.${normal}" && echo "${bold}${red}End of Life support since 2023-05-16.${normal}"
+			echo "${bold}${red}Running Fedora Server 36.${normal}"
+			released_on_date="2022-05-10"
+			support_001_date="2023-05-16"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="36"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 35 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 35 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 35.${normal}" && echo "${bold}${red}End of Life support since 2022-12-13.${normal}"
+			echo "${bold}${red}Running Fedora Server 35.${normal}"
+			released_on_date="2021-11-02"
+			support_001_date="2022-12-13"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="35"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 34 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 34 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 34.${normal}" && echo "${bold}${red}End of Life support since 2022-06-07.${normal}"
+			echo "${bold}${red}Running Fedora Server 34.${normal}"
+			released_on_date="2021-04-27"
+			support_001_date="2022-06-07"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="34"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 33 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 33 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 33.${normal}" && echo "${bold}${red}End of Life support since 2021-11-30.${normal}"
+			echo "${bold}${red}Running Fedora Server 33.${normal}"
+			released_on_date="2020-10-27"
+			support_001_date="2021-11-30"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="33"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 32 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 32 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 32.${normal}" && echo "${bold}${red}End of Life support since 2021-05-25.${normal}"
+			echo "${bold}${red}Running Fedora Server 32.${normal}"
+			released_on_date="2020-04-28"
+			support_001_date="2021-05-25"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="32"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 31 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora 31 (Server Edition)\"" ]]; then
-			echo "${bold}${red}Running Fedora Server 31.${normal}" && echo "${bold}${red}End of Life support since 2020-11-24.${normal}"
+			echo "${bold}${red}Running Fedora Server 31.${normal}"
+			released_on_date="2019-10-29"
+			support_001_date="2020-11-24"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="31"
 			fedora_end_of_life_function
 		elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
 			echo "${bold}${yellow}Running Fedora Server, version may not be supported.${normal}"
@@ -748,38 +1325,109 @@ elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "
 			echo "Linux Flavor       : $what_linux_flavor"
 			echo "Architecture       : $what_architecture"
 			echo
+			date_end_of_support_stored_in_system
+			echo
 			sleep 30
 		else
 			echo "This message shouldn't be visible to determine Fedora type (Server)."
 		fi
 	elif [ "$what_fedora_variant_name" == "workstation" ]; then
-		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is expected 2027-12.${normal}"
+		if [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 47.${normal}" && echo "${bold}${yellow}Testing support imminent...${normal}"
 			wget_or_wget2_fedora_function
+			released_on_date="2027-10-26"
+			support_001_date=""
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="47"
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 46.${normal}" && echo "${bold}${yellow}Testing support imminent...${normal}"
+			wget_or_wget2_fedora_function
+			released_on_date="2027-04-20"
+			support_001_date=""
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="46"
+		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]; then
+			echo "${bold}${yellow}Running Fedora Workstation 45.${normal}" && echo "${bold}${yellow}Testing support now...${normal}"
+			wget_or_wget2_fedora_function
+			released_on_date="2026-11-03"
+			support_001_date="2027-12-08"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="45"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 44.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2027-06-02.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 44.${normal}"
 			wget_or_wget2_fedora_function
+			released_on_date="2026-04-28"
+			support_001_date="2027-06-02"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			fedora_release_current___ver="44"
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 43.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-12-02.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 43.${normal}"
 			wget_or_wget2_fedora_function
+			released_on_date="2025-10-28"
+			support_001_date="2026-12-02"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="43"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 42.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2026-05-13.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 42.${normal}"
 			wget_or_wget2_fedora_function
+			released_on_date="2025-04-15"
+			support_001_date="2026-05-27"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="42"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 41.${normal}" && echo "${bold}${yellow}Testing support now...${normal}" && echo "${bold}${yellow}End of Life support is 2025-11-19.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 41.${normal}"
 			wget_or_wget2_fedora_function
+			released_on_date="2024-10-29"
+			support_001_date="2025-12-15"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="41"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Workstation 40.${normal}" && echo "${bold}${yellow}End of Life support is 2025-05-28.${normal}"
+			echo "${bold}${green}Running Fedora Workstation 40.${normal}"
 			
 			# Replace wget with wget2 (a modern implementation of wget intended to replace wget 1.x) as the provider of wget.
 			#      https://discussion.fedoraproject.org/t/f40-change-proposal-wget2-as-wget/96422/5
 			# Developer of wget says wget2 should be used with wget, not in place of wget. Stupid idea of Fedora.
 			#      https://github.com/rockdaboot/wget2/issues/314#issuecomment-2080858803
 			wget_or_wget2_fedora_function
+			
+			released_on_date="2024-04-23"
+			support_001_date="2025-05-13"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="40"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 39 (Workstation Edition)\"" ]; then
-			echo "${bold}${yellow}Running Fedora Workstation 39.${normal}" && echo "${bold}${yellow}End of Life support is 2024-11-12.${normal}"
+			echo "${bold}${yellow}Running Fedora Workstation 39.${normal}"
+			released_on_date="2023-11-07"
+			support_001_date="2024-11-26"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="39"
+			fedora_end_of_life_function
 		elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 38 (Workstation Edition)\"" ]; then
-			echo "${bold}${green}Running Fedora Workstation 38.${normal}" && echo "${bold}${yellow}End of Life support is 2024-05-14.${normal}"
+			echo "${bold}${green}Running Fedora Workstation 38.${normal}"
+			released_on_date="2023-04-18"
+			support_001_date="2024-05-21"
+			date_color_end_of_support
+			date_end_of_support_stored_in_system
+			echo
+			fedora_release_current___ver="38"
+			fedora_end_of_life_function
 		elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
 			echo "${bold}${yellow}Running Fedora Workstation, version may not be supported.${normal}"
 			echo
@@ -823,7 +1471,8 @@ else
 	sleep 30
 	exit
 fi
-
+# ----------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------
 # 
@@ -2432,7 +3081,8 @@ function script_update_check_function () {
 if [[ "$what_linux_name" != "NAME=\"Fedora Linux\"" && "$what_linux_name" != "NAME=Fedora" ]]; then
 	version_wget=$( apt-cache policy wget | grep "Installed:" | cut -c 14-19 )
 	minimum_version_wget=1.18-5
-elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]]; then
+elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]] && (( "$fedora_release_current___ver" >= "40")); then
+	# elif [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Forty Three)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Forty Four)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Forty Six)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 46 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Forty Seven)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 47 (Workstation Edition)\"" ]]; then
 	# elif [ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]; then
 	if dnf info -q wget2 > /dev/null 2>&1; then
 		version_wget=$( dnf info -q wget2 | grep -i "Version" | tail -1 | tr -s " " | awk '{ print $3 }' )
@@ -3290,7 +3940,9 @@ fi
 # cargo clang build-essential
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
-if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]] && ( [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]] ); then
+if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]] && (( "$fedora_release_current___ver" >= "41")); then
+	# if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]] && ( [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Forty)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 40 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Forty One)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 41 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Forty Two)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 42 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Forty Three)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Forty Four)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]] ); then
+
 	echo "Using packages for Fedora 40 and newer."
 	# dnf search PROGRAM
 	# Minimal List
@@ -3302,7 +3954,7 @@ if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NA
 	program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel qt5-qtsvg-devel qt5-qttools-devel qt5-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libzstd-devel libwebp-devel"
 	# QT6
 	# program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtnetworkauth-devel qt6-qtsvg-devel qt6-qttools-devel qt6-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libwebp-devel"
-	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt6-devel sqlite systemd-devel ffmpeg-free-devel"
+	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel ffmpeg-free-devel"
 
 	# Full List Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel miniupnpc-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel make	policycoreutils-python-utils qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qttools-devel zlib-devel cronie python3-gunicorn python-unversioned-command clang qt5-qtwebsockets-devel"
@@ -3397,7 +4049,7 @@ if [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NA
 	program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel qt5-qtsvg-devel qt5-qttools-devel qt5-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libzstd-devel libwebp-devel"
 	# QT6
 	# program_list_to_install_actual_dependencies="clang cmake cronie extra-cmake-modules gcc-c++ git kf5-karchive-devel libzip-devel libzip-tools kf5-kdnssd-devel make miniupnpc-devel policycoreutils-python-utils python3-gunicorn python-unversioned-command qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtnetworkauth-devel qt6-qtsvg-devel qt6-qttools-devel qt6-qtwebsockets-devel zlib-ng-devel zlib-ng-compat-devel libwebp-devel"
-	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt6-devel sqlite systemd-devel"
+	program_list_to_install_optional_dependencies="httpd-core libmicrohttpd-devel libsodium-devel libvpx-devel nginx openssl qtkeychain-qt5-devel sqlite systemd-devel"
 
 	# Full List Unsorted
 	# program_list_to_install_actual_dependencies="cmake extra-cmake-modules gcc-c++ git kf5-karchive-devel kf5-kdnssd-devel miniupnpc-devel qt5-qtnetworkauth-devel qt5-qtsvg-devel make	policycoreutils-python-utils qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qttools-devel zlib-devel cronie python3-gunicorn python-unversioned-command clang qt5-qtwebsockets-devel"
@@ -20086,84 +20738,19 @@ fi
 
 if [ "$install_all_packages" == "y" ] || [ "$install_all_packages" == "Y" ] || [ "$install_all_packages" == "yes" ] || [ "$install_all_packages" == "YES" ] || [ "$install_all_packages" == "Yes" ] ; then
 	echo "${bold}${red}Since package updates were done earlier and the script is done, consider"
-	echo "updating your server operating system. Instructions may vary between"
-	echo "different versions or systems, be sure to read documentation carefully"
-	echo "before proceeding, as some updates have the potential to break functionality"
-	echo "functionality of the server. If your online server service provides disk "
-	echo "image backups, it's not a bad idea to make one before doing any major "
-	echo "upgrades to ensure everything works or you can go back to a previous version."
+	echo "updating your server operating system.${normal}"
 	echo
-	echo "Updates can protect against vulnerabilities that might be exploited by bad"
-	echo "actors to use your server for their own purpose. Automated attacks with bots"
-	echo "happen all the time, like a time where I forgot to secure SSH and in a week,"
-	echo "had 12,000 or so failed login attempts. This is just one example, so it's"
-	echo "important to back up data to your local machine or online when possible."
-	echo
-	echo "The script cannot do this for you. Make notes on the required steps because "
-	echo "reboots will be required or additional prompts that the script cannot "
-	echo "possibly answer for you.${normal}"
+	upgrade_instructions_general_warning_function
 	echo
 	echo
-	if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ]; then
-		echo "${bold}${red}Read more here:${normal}"
-		echo "     https://www.debian.org/doc/manuals/debian-faq/uptodate.en.html"
-		echo
-		echo "sudo apt-get update"
-		echo "sudo apt-get dist-upgrade"
-		echo "sudo reboot"
+		if [ "$what_linux_name" == "NAME=\"Debian GNU/Linux\"" ]; then
+		debian_upgrade_instructions_function
 	elif [ "$what_linux_name" == "NAME=\"Raspbian GNU/Linux\"" ]; then
-		echo "${bold}${red}Read more here:${normal}"
-		echo "     https://www.raspberrypi.com/documentation/computers/os.html"
-		echo
-		echo "apt-get update"
-		echo "sudo apt full-upgrade"
-		echo "sudo rpi-update"
-		echo "sudo reboot"
-		echo
-		echo "Upgrading the operating system itself does not appear to be recommended."
-		echo "They simply seem to encourage you to image a new microSD card and copy"
-		echo "your configuration to the new SD card."
+		raspbian_upgrade_instructions_function
 	elif [ "$what_linux_name" == "NAME=\"Ubuntu\"" ]; then
-		echo "${bold}${red}Read more here:${normal}"
-		echo "     https://documentation.ubuntu.com/server/how-to/software/upgrade-your-release/index.html"
-		echo
-		echo "sudo apt update"
-		echo "sudo apt upgrade"
-		echo "sudo reboot"
-		echo "sudo do-release-upgrade"
-		echo "sudo reboot"
+		ubuntu_upgrade_instructions_function
 	elif [[ "$what_linux_name" == "NAME=\"Fedora Linux\"" || "$what_linux_name" == "NAME=Fedora" ]]; then
-		if [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Fourty Three)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 43 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Fourty Four)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 44 (Workstation Edition)\"" ]] || [[ "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Server Edition)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Forty Five)\"" || "$what_linux_flavor" == "PRETTY_NAME=\"Fedora Linux 45 (Workstation Edition)\"" ]]; then
-			echo "${bold}${red}Read more here:${normal}"
-			echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/"
-			echo
-			echo "sudo dnf --refresh upgrade"
-			echo "sudo reboot"
-			echo "sudo dnf system-upgrade download --releasever=45"
-			echo
-			echo "Pay attention to the instructions at the end of this command. It may"
-			echo "a different command to run for the reboot upgrade."
-			echo
-			# Digital Ocean --> Transaction stored to be performed offline. Run `dnf5 offline reboot` to reboot and run the transaction. To cancel the transaction and delete the downloaded files, use `dnf5 offline clean`.
-			# echo "sudo dnf system-upgrade reboot"
-			echo "sudo dnf5 offline reboot"
-		else
-			echo "${bold}${red}Read more here:${normal}"
-			echo "     https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/"
-			echo
-			echo "sudo dnf --refresh upgrade"
-			echo "sudo reboot"
-			echo "sudo dnf system-upgrade download --releasever=##"
-			echo
-			echo "Pay attention to the instructions at the end of this command. It may"
-			echo "a different command to run for the reboot upgrade."
-			echo
-			echo "sudo dnf system-upgrade reboot"
-			echo
-			echo "Where '##' is two versions ahead of your currently installed version,"
-			echo "as upgrades are typically only supported up to two versions later from"
-			echo "your current installation."
-		fi
+		fedora_upgrade_instructions_function
 	else
 		echo "${bold}${red}Unable to identify system in use for specific update instructions.${normal}"
 		echo "${bold}${red}This message should not be visible.${normal}"
