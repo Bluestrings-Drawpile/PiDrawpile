@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1437
+drawpilescriptversion=0.1438
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -2218,8 +2218,13 @@ disk_sessions_size=$( du -hs "$dp_install_loc_sessions" | awk '{ print $1 }'| se
 
 # Requires another search and slows down script
 # sudo find "$dp_install_loc_sessions" -name "*.sessio*" | wc -l
+
+free_space_available=$(df -Ph / | awk 'NR==2 {print $4}')
+total_system_space=$(df -h --output=size "/" | tail -n 1 | xargs)
 # --------------------------------------------------------------------------------
 echo "${bold}${cyan}Current Size of file-backed sessions folder :${normal}     $disk_sessions_size"
+echo "${bold}${cyan}Free space on system root                   :${normal}     $free_space_available"
+echo "${bold}${cyan}Total space on system root                  :${normal}     $total_system_space"
 echo
 # ---------------------------------------------------------------
 # ---------------------------------------------------------------
@@ -2268,15 +2273,15 @@ if ( [ ! -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpi
 	by_session_or_file_parameter=$( grep -m 1 "by_session_or_file_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
 	# ---------------------------------------------------------------
 	# ---------------------------------------------------------------
-	echo "${bold}${cyan}Automated cleanup on daily schedule at      :     $drawpile_archive_file_cleanup_time_human_readable_crontab.${normal}"
+	echo "${bold}${cyan}Automated cleanup on daily schedule at      :     $drawpile_archive_file_cleanup_time_human_readable_crontab${normal}"
 	echo "${bold}${cyan}Automated cleanup is going to run in        :     ${job_in_hours} hours, ${job_in_minutes} minutes ${normal}"
 	echo
 	echo "${bold}${cyan}Max files allowed for active sessions       :${normal}     $maximum_count_parameter"
 	echo "${bold}${cyan}Age of files allowed before deletion        :${normal}     $age_to_delete_parameter"
 	echo "${bold}${cyan}Max size of backups allowed before deletion :${normal}     $size_to_delete_parameter"
 	echo "${bold}${cyan}Delete by session or file parameter         :${normal}     $by_session_or_file_parameter"
-	echo "     ${bold}${cyan}Whether to delete sessions as a whole (the default) or the oldest archived files${normal} "
-	echo "     ${bold}${cyan}regardless of the age of the session they belong to.${normal} "
+	echo "     ${bold}${cyan}Whether to delete sessions as a whole (the default) or the oldest ${normal} "
+	echo "     ${bold}${cyan}archived files regardless of the age of the session they belong to.${normal} "
 	echo
 fi
 
