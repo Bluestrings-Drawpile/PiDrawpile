@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1436
+drawpilescriptversion=0.1437
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -3444,14 +3444,34 @@ elif [ "$search_query_type" == "8" ]; then
 	echo "${bold}This Server's Command:${normal}" 
 	echo "     sqlite3 /home/drawpileuser/server.db \"delete from settings where key = '_lock_admin_hash'\""
 	echo
-	echo "${bold}Running command now . . . ${normal}"
 	echo
-	if sqlite3 /home/drawpileuser/server.db "delete from settings where key = '_lock_admin_hash'"; then
+	echo "${bold}${red}Are you sure you want to clear the web admin's lock page password?${normal} " 
+	 
+	while :; do
+		read -r -p "${bold}${red}Without quotes, type 'yes' or 'no':${normal} " delete_web_admin_lock_page_pass_query
 		echo
-		echo "${bold}${green}Web Admin's 'Lock' page Password clearing completed.${normal}"
+		if [ "$delete_web_admin_lock_page_pass_query" == "y" ] || [ "$delete_web_admin_lock_page_pass_query" == "Y" ] || [ "$delete_web_admin_lock_page_pass_query" == "yes" ] || [ "$delete_web_admin_lock_page_pass_query" == "YES" ] || [ "$delete_web_admin_lock_page_pass_query" == "Yes" ] || [ "$delete_web_admin_lock_page_pass_query" == "n" ] || [ "$delete_web_admin_lock_page_pass_query" == "N" ] || [ "$delete_web_admin_lock_page_pass_query" == "no" ] || [ "$delete_web_admin_lock_page_pass_query" == "NO" ] || [ "$delete_web_admin_lock_page_pass_query" == "No" ]; then
+			break
+		else
+			echo
+			echo "${bold}${red}Invalid input selection, try again.${normal}"
+			echo
+			echo ----------------------------------------------------------------------------------
+			echo
+		fi
+	done
+	if [ "$delete_web_admin_lock_page_pass_query" == "yes" ] || [ "$delete_web_admin_lock_page_pass_query" == "YES" ] || [ "$delete_web_admin_lock_page_pass_query" == "Yes" ] || [ "$delete_web_admin_lock_page_pass_query" == "Y" ] || [ "$delete_web_admin_lock_page_pass_query" == "y" ] ; then
+		echo "${bold}Running command now . . . ${normal}"
 		echo
+		if sqlite3 /home/drawpileuser/server.db "delete from settings where key = '_lock_admin_hash'"; then
+			echo
+			echo "${bold}${green}Web Admin's 'Lock' page Password clearing completed.${normal}"
+			echo
+		else
+			echo "${bold}${red}Web Admin's 'Lock' page Password clearing failed.${normal}"
+		fi
 	else
-		echo "${bold}${red}Web Admin's 'Lock' page Password clearing failed.${normal}"
+		echo "${bold}Skipping command to delete Web Admin's 'Lock' page password . . . ${normal}"
 	fi
 elif [ "$search_query_type" == "9" ]; then
 	echo "Exiting script."
