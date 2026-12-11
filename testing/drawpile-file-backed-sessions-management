@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1438
+drawpilescriptversion=0.1439
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -2319,7 +2319,7 @@ echo " ${bold}${cyan}5${normal} - Delete old session archives."
 echo "       If server storage disk fills up, Drawpile-srv stops working."
 echo "       Use this option to set up an automated cleanup task."
 echo
-echo " ${bold}${cyan}8${normal} - Delete Web Admin's 'Lock' page Password (or forgot password)"
+echo " ${bold}${cyan}8${normal} - Delete Web Admin's 'Lock' page Password (or forgot password)."
 echo "		https://$hostname/admin/locks/"
 echo
 echo " ${bold}${cyan}9${normal} - Exit script."
@@ -3438,7 +3438,7 @@ EOF
 	echo "${bold}${green}Cleanup operations completed.${normal}"
 	echo
 elif [ "$search_query_type" == "8" ]; then
-	echo "${bold}${yellow}Delete Web Admin's 'Lock' page Password (or forgot password)${normal}"
+	echo "${bold}${yellow}Delete Web Admin's 'Lock' page Password (or forgot password) . . . ${normal}"
 	echo
 	echo "Use this to clear the web admin's lock page password if forgotten."
 	echo "		https://$hostname/admin/locks/"
