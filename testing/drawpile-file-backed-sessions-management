@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1433
+drawpilescriptversion=0.1434
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -2219,16 +2219,68 @@ disk_sessions_size=$( du -hs "$dp_install_loc_sessions" | awk '{ print $1 }'| se
 # Requires another search and slows down script
 # sudo find "$dp_install_loc_sessions" -name "*.sessio*" | wc -l
 # --------------------------------------------------------------------------------
-echo "${bold}${cyan}Current Size of file-backed sessions folder:${normal}"
-echo "                $disk_sessions_size"
+echo "${bold}${cyan}Current Size of file-backed sessions folder :${normal}     $disk_sessions_size"
 echo
-echo "Total Archived DPREC Recordings    : $number_of_session_recordings_archived"
-echo "Total DPREC Recordings             : $number_of_session_recordings"
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+drawpile_archive_file_cleanup_time_output_crontab=$( grep -m 1 "drawpile_archive_file_cleanup_time_output_crontab = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+
+if [ -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" = "=" ]; then
+	# drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "./cron-purge-sessions" | awk '{print $1, $2, $3, $4, $5}')
+	drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "./cron-purge-sessions" | awk '{print $2}')
+fi
+
+if ( [ ! -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" != "=" ] ) && [[ "$drawpile_archive_file_cleanup_time_output_crontab" =~ ^[0-9]+$ ]] && (( 10#$drawpile_archive_file_cleanup_time_output_crontab >= 0 && 10#$drawpile_archive_file_cleanup_time_output_crontab <= 23 )); then
+	# ---------------------------------------------------------------
+	drawpile_archive_file_cleanup_time_human_readable_array_crontab=("12:00 AM Local Server Time" "1:00 AM Local Server Time" "2:00 AM Local Server Time" "3:00 AM Local Server Time" "4:00 AM Local Server Time" "5:00 AM Local Server Time" "6:00 AM Local Server Time" "7:00 AM Local Server Time" "8:00 AM Local Server Time" "9:00 AM Local Server Time" "10:00 AM Local Server Time" "11:00 AM Local Server Time" "12:00 PM Local Server Time" "1:00 PM Local Server Time" "2:00 PM Local Server Time" "3:00 PM Local Server Time" "4:00 PM Local Server Time" "5:00 PM Local Server Time" "6:00 PM Local Server Time" "7:00 PM Local Server Time" "8:00 PM Local Server Time" "9:00 PM Local Server Time" "10:00 PM Local Server Time" "11:00 PM Local Server Time")
+
+	drawpile_archive_file_cleanup_time_human_military_readable_array_crontab=("00:00:00" "01:00:00" "02:00:00" "03:00:00" "04:00:00" "05:00:00" "06:00:00" "07:00:00" "08:00:00" "09:00:00" "10:00:00" "11:00:00" "12:00:00" "13:00:00" "14:00:00" "15:00:00" "16:00:00" "17:00:00" "18:00:00" "19:00:00" "20:00:00" "21:00:00" "22:00:00" "23:00:00")
+	# ---------------------------------------------------------------
+	current_time_now_in_sec=$(date +%s)
+
+	drawpile_archive_file_cleanup_time_human_readable_crontab="${drawpile_archive_file_cleanup_time_human_readable_array_crontab[$drawpile_archive_file_cleanup_time_output_crontab]}"
+
+	drawpile_archive_file_cleanup_time_human_miliary_readable_crontab="${drawpile_archive_file_cleanup_time_human_military_readable_array_crontab[drawpile_archive_file_cleanup_time_output_crontab]}"
+	target_time_in_sec=$(date -d "$drawpile_archive_file_cleanup_time_human_miliary_readable_crontab" +%s)
+
+	# Always assume value is for the next day, not the past.
+	if (( target_time_in_sec <= current_time_now_in_sec )); then
+		target_time_in_sec=$(( target_time_in_sec + 86400 ))
+	fi
+
+	# Used to help calculate time in hours and minutes.
+	diff_sec=$(( target_time_in_sec - current_time_now_in_sec ))
+
+	job_in_hours=$(( diff_sec / 3600 ))
+	job_in_minutes=$(( (diff_sec % 3600) / 60 ))
+	# ---------------------------------------------------------------
+	maximum_count_parameter=$( grep -m 1 "maximum_count_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+	age_to_delete_parameter=$( grep -m 1 "age_to_delete_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+	size_to_delete_parameter=$( grep -m 1 "size_to_delete_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+	by_session_or_file_parameter=$( grep -m 1 "by_session_or_file_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
+	# ---------------------------------------------------------------
+	# ---------------------------------------------------------------
+	echo "${bold}${cyan}Automated cleanup on daily schedule at      :      $drawpile_archive_file_cleanup_time_human_readable_crontab.${normal}"
+	echo "${bold}${cyan}Automated cleanup is going to run in        :      ${job_in_hours} hours, ${job_in_minutes} minutes ${normal}"
+	echo
+	echo "${bold}${cyan}Max files allowed for active sessions       :${normal}     $maximum_count_parameter"
+	echo "${bold}${cyan}Age of files allowed before deletion        :${normal}     $age_to_delete_parameter"
+	echo "${bold}${cyan}Max size of backups allowed before deletion :${normal}     $size_to_delete_parameter"
+	echo "${bold}${cyan}Delete by session or file parameter         :${normal}     $by_session_or_file_parameter"
+	echo "     ${bold}${cyan}Whether to delete sessions as a whole (the default) or the oldest archived files${normal} "
+	echo "     ${bold}${cyan}regardless of the age of the session they belong to.${normal} "
+	echo
+fi
+
+echo "${bold}${cyan}Total Archived DPREC Recordings             :${normal}     $number_of_session_recordings_archived"
+echo "${bold}${cyan}Total DPREC Recordings                      :${normal}     $number_of_session_recordings"
 echo
-echo "Total Active Session & DPREC Files : $NumberOfSessionTextFiles_active"
-echo "Total Archived Session Files       : $NumberOfSessionTextFiles_archived"
-echo "Total Session Text Files to search : $NumberOfSessionTextFiles" 
-echo "     Displaying 10 at max . . ."
+echo "${bold}${cyan}Total Active Session & DPREC Files          :${normal}     $NumberOfSessionTextFiles_active"
+echo "${bold}${cyan}Total Archived Session Files                :${normal}     $NumberOfSessionTextFiles_archived"
+echo "${bold}${cyan}Total Session Text Files to search          :${normal}     $NumberOfSessionTextFiles" 
+echo
+echo
+echo "     ${bold}${cyan}Displaying 10 at max . . . ${normal}"
 echo
 # Uses stored info from variable and prints in nicer looking manner
 printf "$SessionTextFiles" | awk 'NR<=10'
@@ -3205,6 +3257,7 @@ EOF
 		sudo sed -i '\!^size_to_delete_parameter =!{h;s!=.*!= '"$size_to_delete_parameter"'!};${x;\!^$!{s!!size_to_delete_parameter = '"$size_to_delete_parameter"'!;H};x}' $drawpile_configuration_values_file
 		sudo sed -i '\!^by_session_or_file_parameter =!{h;s!=.*!= '"$by_session_or_file_parameter"'!};${x;\!^$!{s!!by_session_or_file_parameter = '"$by_session_or_file_parameter"'!;H};x}' $drawpile_configuration_values_file
 		sudo sed -i '\!^maximum_count_parameter =!{h;s!=.*!= '"$maximum_count_parameter"'!};${x;\!^$!{s!!maximum_count_parameter = '"$maximum_count_parameter"'!;H};x}' $drawpile_configuration_values_file
+		sudo sed -i '\!^drawpile_archive_file_cleanup_time_output_crontab =!{h;s!=.*!= '"$drawpile_archive_file_cleanup_time_output_crontab"'!};${x;\!^$!{s!!drawpile_archive_file_cleanup_time_output_crontab = '"$drawpile_archive_file_cleanup_time_output_crontab"'!;H};x}' $drawpile_configuration_values_file
 	else
 		echo "This message should not be visible."
 	fi
