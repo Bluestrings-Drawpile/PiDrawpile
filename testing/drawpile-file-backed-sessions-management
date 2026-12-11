@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1434
+drawpilescriptversion=0.1435
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -2194,8 +2194,8 @@ fi
 # ----------------------------------------------------------------------------------
 
 echo
-echo '--------------------------------------------------------------------------------'
-echo '--------------------------------------------------------------------------------'
+echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
+echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
 echo
 # Session files are either .session or .sesssion.archived.
 # The actual recordings are .dprec or .dprec.archived.
@@ -2260,8 +2260,8 @@ if ( [ ! -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpi
 	by_session_or_file_parameter=$( grep -m 1 "by_session_or_file_parameter = " "$drawpile_configuration_values_file" | awk '{for (i=3; i<NF; i++) printf $i " "; print $NF}' )
 	# ---------------------------------------------------------------
 	# ---------------------------------------------------------------
-	echo "${bold}${cyan}Automated cleanup on daily schedule at      :      $drawpile_archive_file_cleanup_time_human_readable_crontab.${normal}"
-	echo "${bold}${cyan}Automated cleanup is going to run in        :      ${job_in_hours} hours, ${job_in_minutes} minutes ${normal}"
+	echo "${bold}${cyan}Automated cleanup on daily schedule at      :     $drawpile_archive_file_cleanup_time_human_readable_crontab.${normal}"
+	echo "${bold}${cyan}Automated cleanup is going to run in        :     ${job_in_hours} hours, ${job_in_minutes} minutes ${normal}"
 	echo
 	echo "${bold}${cyan}Max files allowed for active sessions       :${normal}     $maximum_count_parameter"
 	echo "${bold}${cyan}Age of files allowed before deletion        :${normal}     $age_to_delete_parameter"
@@ -2279,6 +2279,7 @@ echo "${bold}${cyan}Total Active Session & DPREC Files          :${normal}     $
 echo "${bold}${cyan}Total Archived Session Files                :${normal}     $NumberOfSessionTextFiles_archived"
 echo "${bold}${cyan}Total Session Text Files to search          :${normal}     $NumberOfSessionTextFiles" 
 echo
+echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
 echo
 echo "     ${bold}${cyan}Displaying 10 at max . . . ${normal}"
 echo
@@ -2289,26 +2290,26 @@ echo
 # sudo find "$dp_install_loc_sessions" -name "*.sessio*" | awk 'NR<=10'
 # --------------------------------------------------------------------------------
 cd "$dp_install_loc_sessions"
-echo '--------------------------------------------------------------------------------'
-echo '--------------------------------------------------------------------------------'
+echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
+echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
 echo
-echo 'What operation would you like to perform?'
+echo "${bold}${cyan}What operation would you like to perform?${normal}"
 echo
-echo " 1 - Search and copy data to folder."
+echo " ${bold}${cyan}1${normal} - Search and copy data to folder."
 echo "       Fastest but no preview."
-echo " 2 - Search, copy to new folder, and generate JPGs."
+echo " ${bold}${cyan}2${normal} - Search, copy to new folder, and generate JPGs."
 echo "       Slowest option with images."
-echo " 3 - Search, copy to new folder, and generate JPG for last in series."
+echo " ${bold}${cyan}3${normal} - Search, copy to new folder, and generate JPG for last in series."
 echo "       Fastest option with one image."
 echo
-echo " 5 - Delete old session archives."
+echo " ${bold}${cyan}5${normal} - Delete old session archives."
 echo "       If server storage disk fills up, Drawpile-srv stops working."
 echo "       Use this option to set up an automated cleanup task."
 echo
-echo " 8 - Delete Web Admin's 'Lock' page Password (or forgot password)"
+echo " ${bold}${cyan}8${normal} - Delete Web Admin's 'Lock' page Password (or forgot password)"
 echo "		https://$hostname/admin/locks/"
 echo
-echo " 9 - Exit script."
+echo " ${bold}${cyan}9${normal} - Exit script."
 echo
 while :; do
 	read -r -p "${bold}${cyan}Please select one of the above options:${normal} " search_query_type
@@ -2319,7 +2320,7 @@ while :; do
 		echo
 		echo "${bold}${red}Invalid input selection, try again.${normal}"
 		echo
-		echo ----------------------------------------------------------------------------------
+		echo "${bold}${cyan}--------------------------------------------------------------------------------${normal}"
 		echo
 	fi
 done
