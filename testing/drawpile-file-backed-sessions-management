@@ -1,5 +1,5 @@
 #!/bin/bash
-drawpilescriptversion=0.1435
+drawpilescriptversion=0.1436
 drawpile_script_version=$drawpilescriptversion
 if echo $SSH_TTY | grep -q "/dev/pts/" ; then
 	local_or_remote="Remote"
@@ -2228,6 +2228,14 @@ drawpile_archive_file_cleanup_time_output_crontab=$( grep -m 1 "drawpile_archive
 if [ -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" = "=" ]; then
 	# drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "./cron-purge-sessions" | awk '{print $1, $2, $3, $4, $5}')
 	drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "./cron-purge-sessions" | awk '{print $2}')
+	
+	if [ -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" = "=" ]; then
+		drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "./purge-sessions" | awk '{print $2}')
+	
+		if [ -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" = "=" ]; then
+			drawpile_archive_file_cleanup_time_output_crontab=$(crontab -l | grep "#Drawpile Archive File Cleanup" | awk '{print $2}')
+		fi
+	fi
 fi
 
 if ( [ ! -z "$drawpile_archive_file_cleanup_time_output_crontab" ] || [ "$drawpile_archive_file_cleanup_time_output_crontab" != "=" ] ) && [[ "$drawpile_archive_file_cleanup_time_output_crontab" =~ ^[0-9]+$ ]] && (( 10#$drawpile_archive_file_cleanup_time_output_crontab >= 0 && 10#$drawpile_archive_file_cleanup_time_output_crontab <= 23 )); then
